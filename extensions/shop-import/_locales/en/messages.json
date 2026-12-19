@@ -1,0 +1,141 @@
+{
+  "extName": {
+    "message": "Add to wardrowbe"
+  },
+  "extDescription": {
+    "message": "Add a garment to your wardrowbe from its page in an online shop: photo, name, brand and price."
+  },
+  "actionTitle": {
+    "message": "Add this product to wardrowbe"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "setupNeeded": {
+    "message": "First tell the extension where your wardrowbe is."
+  },
+  "openSettings": {
+    "message": "Open settings"
+  },
+  "reading": {
+    "message": "Reading the page…"
+  },
+  "nothingFound": {
+    "message": "No product photos on this page. Open the product's own page in the shop and try again."
+  },
+  "photo": {
+    "message": "Photo"
+  },
+  "name": {
+    "message": "Name"
+  },
+  "brand": {
+    "message": "Brand"
+  },
+  "price": {
+    "message": "Price"
+  },
+  "notes": {
+    "message": "Notes"
+  },
+  "useAi": {
+    "message": "Let AI fill in the type, colours and other details"
+  },
+  "add": {
+    "message": "Add to wardrobe"
+  },
+  "shopColour": {
+    "message": "Shop colour"
+  },
+  "material": {
+    "message": "Material"
+  },
+  "sending": {
+    "message": "Sending…"
+  },
+  "added": {
+    "message": "Added."
+  },
+  "openItem": {
+    "message": "Open it in wardrowbe"
+  },
+  "signIn": {
+    "message": "Sign in"
+  },
+  "errorNotConfigured": {
+    "message": "Set your wardrowbe address in the settings first."
+  },
+  "errorNoPermission": {
+    "message": "The extension needs access to wardrowbe and to the photo's site. Try again and allow it."
+  },
+  "errorNotSignedIn": {
+    "message": "You are not signed in to wardrowbe in this browser."
+  },
+  "errorUnreachable": {
+    "message": "wardrowbe cannot be reached at this address."
+  },
+  "errorNotWardrowbe": {
+    "message": "This address does not look like a wardrowbe."
+  },
+  "errorImageDownload": {
+    "message": "The shop did not let the photo be downloaded. Pick another one."
+  },
+  "errorImageFormat": {
+    "message": "This photo's format is not supported. Pick another one."
+  },
+  "errorDuplicate": {
+    "message": "This photo is already in your wardrobe."
+  },
+  "errorTooLarge": {
+    "message": "The photo is larger than your wardrowbe accepts."
+  },
+  "errorNoPhoto": {
+    "message": "Pick a photo."
+  },
+  "errorServer": {
+    "message": "wardrowbe refused the item: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorBadUrl": {
+    "message": "That is not a web address."
+  },
+  "instanceUrl": {
+    "message": "Your wardrowbe address"
+  },
+  "instancePlaceholder": {
+    "message": "https://wardrobe.example.com"
+  },
+  "instanceHint": {
+    "message": "The address you open wardrowbe at. Stay signed in to it in this browser: the extension uses that sign-in."
+  },
+  "saveAndTest": {
+    "message": "Save and test"
+  },
+  "testing": {
+    "message": "Testing…"
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "connectedAs": {
+    "message": "Signed in as $WHO$.",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "allSites": {
+    "message": "Allow photos from any shop"
+  },
+  "allSitesHint": {
+    "message": "On by default. Chrome then asks once, together with your wardrowbe's address, instead of once for each shop's photo server. The extension still only reads a page when you click its button."
+  },
+  "notAdded": {
+    "message": "Not added to wardrowbe"
+  }
+}

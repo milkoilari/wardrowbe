@@ -1,0 +1,141 @@
+{
+  "extName": {
+    "message": "Aggiungi a wardrowbe"
+  },
+  "extDescription": {
+    "message": "Aggiungi un capo al tuo wardrowbe dalla sua pagina in un negozio online: foto, nome, marca e prezzo."
+  },
+  "actionTitle": {
+    "message": "Aggiungi questo prodotto a wardrowbe"
+  },
+  "settings": {
+    "message": "Impostazioni"
+  },
+  "setupNeeded": {
+    "message": "Prima indica all'estensione dove si trova il tuo wardrowbe."
+  },
+  "openSettings": {
+    "message": "Apri impostazioni"
+  },
+  "reading": {
+    "message": "Lettura della pagina…"
+  },
+  "nothingFound": {
+    "message": "Nessuna foto di prodotto in questa pagina. Apri la pagina del singolo prodotto nel negozio e riprova."
+  },
+  "photo": {
+    "message": "Foto"
+  },
+  "name": {
+    "message": "Nome"
+  },
+  "brand": {
+    "message": "Marca"
+  },
+  "price": {
+    "message": "Prezzo"
+  },
+  "notes": {
+    "message": "Note"
+  },
+  "useAi": {
+    "message": "Lascia che l'AI compili tipo, colori e gli altri dettagli"
+  },
+  "add": {
+    "message": "Aggiungi al guardaroba"
+  },
+  "shopColour": {
+    "message": "Colore del negozio"
+  },
+  "material": {
+    "message": "Materiale"
+  },
+  "sending": {
+    "message": "Invio…"
+  },
+  "added": {
+    "message": "Aggiunto."
+  },
+  "openItem": {
+    "message": "Aprilo in wardrowbe"
+  },
+  "signIn": {
+    "message": "Accedi"
+  },
+  "errorNotConfigured": {
+    "message": "Imposta prima l'indirizzo del tuo wardrowbe nelle impostazioni."
+  },
+  "errorNoPermission": {
+    "message": "L'estensione ha bisogno dell'accesso a wardrowbe e al sito della foto. Riprova e consentilo."
+  },
+  "errorNotSignedIn": {
+    "message": "Non hai effettuato l'accesso a wardrowbe in questo browser."
+  },
+  "errorUnreachable": {
+    "message": "wardrowbe non è raggiungibile a questo indirizzo."
+  },
+  "errorNotWardrowbe": {
+    "message": "Questo indirizzo non sembra un wardrowbe."
+  },
+  "errorImageDownload": {
+    "message": "Il negozio non ha permesso di scaricare la foto. Scegline un'altra."
+  },
+  "errorImageFormat": {
+    "message": "Il formato di questa foto non è supportato. Scegline un'altra."
+  },
+  "errorDuplicate": {
+    "message": "Questa foto è già nel tuo guardaroba."
+  },
+  "errorTooLarge": {
+    "message": "La foto è più grande di quanto il tuo wardrowbe accetti."
+  },
+  "errorNoPhoto": {
+    "message": "Scegli una foto."
+  },
+  "errorServer": {
+    "message": "wardrowbe ha rifiutato il capo: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorBadUrl": {
+    "message": "Questo non è un indirizzo web."
+  },
+  "instanceUrl": {
+    "message": "Indirizzo del tuo wardrowbe"
+  },
+  "instancePlaceholder": {
+    "message": "https://wardrobe.example.com"
+  },
+  "instanceHint": {
+    "message": "L'indirizzo a cui apri wardrowbe. Resta connesso in questo browser: l'estensione usa quell'accesso."
+  },
+  "saveAndTest": {
+    "message": "Salva e prova"
+  },
+  "testing": {
+    "message": "Prova in corso…"
+  },
+  "saved": {
+    "message": "Salvato."
+  },
+  "connectedAs": {
+    "message": "Accesso effettuato come $WHO$.",
+    "placeholders": {
+      "who": {
+        "content": "$1"
+      }
+    }
+  },
+  "allSites": {
+    "message": "Consenti le foto di qualsiasi negozio"
+  },
+  "allSitesHint": {
+    "message": "Attiva di default. Chrome la chiede una volta sola, insieme all'indirizzo del tuo wardrowbe, invece che una volta per il server delle foto di ogni negozio. L'estensione legge comunque una pagina solo quando clicchi il suo pulsante."
+  },
+  "notAdded": {
+    "message": "Non aggiunto a wardrowbe"
+  }
+}

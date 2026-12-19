@@ -46,6 +46,7 @@ Self-hosted wardrobe management with AI-powered outfit recommendations. Take pho
 ## Features
 
 - **Photo-based wardrobe** - Upload photos, AI extracts clothing details automatically
+- **Add from online shops** - A Chrome extension adds a garment from its shop page: photo, name, brand and price ([extensions/shop-import](extensions/shop-import/README.md))
 - **Smart recommendations** - Outfits matched to weather, occasion, and your preferences
 - **Scheduled notifications** - Daily outfit suggestions via ntfy/Mattermost/email
 - **Family support** - Manage wardrobes for household members

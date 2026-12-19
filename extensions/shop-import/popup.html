@@ -1,0 +1,56 @@
+<!doctype html>
+<html class="popup">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="popup">
+    <header>
+      <h1 data-i18n="extName">Add to wardrowbe</h1>
+      <button type="button" class="link" id="settings" data-i18n="settings">Settings</button>
+    </header>
+
+    <p id="last" role="status" hidden></p>
+
+    <section id="setup" hidden>
+      <p data-i18n="setupNeeded">Tell the extension where your wardrowbe is first.</p>
+      <button type="button" class="primary" id="open-settings" data-i18n="openSettings">Open settings</button>
+    </section>
+
+    <p id="loading" class="hint" data-i18n="reading">Reading the page…</p>
+
+    <section id="nothing" hidden>
+      <p data-i18n="nothingFound">No product photos found on this page. Open a product's own page in a shop and try again.</p>
+    </section>
+
+    <form id="form" hidden>
+      <p class="hint" id="source"></p>
+
+      <div class="label" data-i18n="photo">Photo</div>
+      <div id="images" class="images" role="radiogroup"></div>
+
+      <label>
+        <span data-i18n="name">Name</span>
+        <input id="name" maxlength="255" />
+      </label>
+      <label>
+        <span data-i18n="brand">Brand</span>
+        <input id="brand" maxlength="100" />
+      </label>
+      <label>
+        <span data-i18n="notes">Notes</span>
+        <textarea id="notes" rows="3"></textarea>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="use-ai" checked />
+        <span data-i18n="useAi">Let AI fill in type, colours and the other details</span>
+      </label>
+
+      <button type="submit" class="primary" id="submit" data-i18n="add">Add to wardrobe</button>
+      <p id="status" role="status"></p>
+    </form>
+
+    <script src="common.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

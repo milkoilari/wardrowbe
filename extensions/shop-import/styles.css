@@ -1,0 +1,210 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1c1c1c;
+  --muted: #6b6b6b;
+  --line: #d9d9d9;
+  --field: #fff;
+  --bg: #fff;
+  --accent: #1c1c1c;
+  --accent-fg: #fff;
+  --error: #b42318;
+  --success: #067647;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #ececec;
+    --muted: #a0a0a0;
+    --line: #3a3a3a;
+    --field: #1f1f1f;
+    --bg: #161616;
+    --accent: #ececec;
+    --accent-fg: #161616;
+    --error: #f97066;
+    --success: #47cd89;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+/* Chrome sizes a popup to its content, up to 800 × 600: past 600 px of height it adds a
+   scrollbar and widens the popup to the full 800 px. So the popup keeps a fixed width and stays
+   well under that height, with the photos in one row that scrolls sideways. */
+html.popup,
+body.popup {
+  width: 360px;
+  overflow-x: hidden;
+}
+
+body.options {
+  min-width: 380px;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-size: 15px;
+  margin: 0;
+}
+
+p {
+  margin: 6px 0;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+label,
+.label {
+  display: block;
+  margin-top: 8px;
+}
+
+label > span,
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+input:not([type='checkbox']),
+textarea {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  background: var(--field);
+}
+
+textarea {
+  resize: vertical;
+}
+
+label.check {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 12px;
+}
+
+label.check > span {
+  font-weight: 400;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button.primary {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  text-decoration: underline;
+  font-size: 12px;
+}
+
+.images {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 64px;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  overscroll-behavior-x: contain;
+}
+
+.image {
+  padding: 0;
+  width: 64px;
+  aspect-ratio: 3 / 4;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: #f3f3f3;
+  overflow: hidden;
+}
+
+.image[aria-checked='true'] {
+  border-color: var(--accent);
+}
+
+.image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#status {
+  min-height: 1.4em;
+}
+
+#last {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  margin: 0 0 8px;
+}
+
+#status.error,
+#last.error {
+  color: var(--error);
+}
+
+#status.success,
+#last.success {
+  color: var(--success);
+}
+
+#last a,
+#status a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 12px;
+}
+
+#all-sites-status.error {
+  color: var(--error);
+}

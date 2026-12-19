@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="options">
+    <form id="form">
+      <label>
+        <span data-i18n="instanceUrl">Your wardrowbe address</span>
+        <input id="url" type="text" data-i18n-placeholder="instancePlaceholder" autocomplete="url" spellcheck="false" />
+      </label>
+      <p class="hint" data-i18n="instanceHint">
+        The address you open wardrowbe at. Stay signed in to it in this browser: the extension uses that sign-in.
+      </p>
+      <div class="section">
+        <label class="check">
+          <input type="checkbox" id="all-sites" />
+          <span data-i18n="allSites">Allow photos from any shop</span>
+        </label>
+        <p class="hint" data-i18n="allSitesHint">
+          On by default. Chrome then asks once, together with your wardrowbe's address.
+        </p>
+        <p id="all-sites-status" role="status"></p>
+      </div>
+      <button type="submit" class="primary" data-i18n="saveAndTest">Save and test</button>
+      <p id="status" role="status"></p>
+    </form>
+
+    <script src="common.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
