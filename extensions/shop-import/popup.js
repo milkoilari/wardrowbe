@@ -65,6 +65,15 @@ function renderImages(urls) {
   );
 }
 
+// A menu of wardrowbe's own values, by their translated names, after an empty "not set" choice.
+function fillMenu(id, prefix, values, selected) {
+  const options = values
+    .map((value) => new Option(t(`${prefix}_${value.replace(/-/g, '_')}`), value))
+    .sort((a, b) => a.text.localeCompare(b.text));
+  $(id).replaceChildren(new Option(t('notSet'), ''), ...options);
+  $(id).value = selected;
+}
+
 function render(p) {
   product = p;
   let host = '';
@@ -77,6 +86,9 @@ function render(p) {
   renderImages(p.images);
   $('name').value = p.name || '';
   $('brand').value = p.brand || p.site || '';
+  const guess = guessDetails(p);
+  fillMenu('type', 'type', ITEM_TYPES, guess.type);
+  fillMenu('color', 'color', ITEM_COLORS, guess.color);
   $('notes').value = defaultNotes(p);
   show('form');
 }
@@ -100,8 +112,10 @@ function link(href, label) {
 function showResult(result, target = 'status') {
   if (result.ok) {
     // Under the form the item is the one on screen; the banner above it may be another.
-    const name = target === 'last' && result.name ? `${result.name}: ` : '';
-    setStatus([`${t('added')} ${name}`, link(result.item.url, t('openItem'))], 'success', target);
+    // Cut to keep the banner on one line, and the popup under Chrome's height limit.
+    const short = (result.name || '').length > 18 ? `${result.name.slice(0, 17).trim()}…` : result.name;
+    const text = target === 'last' && short ? `✓ ${short}: ` : `${t('added')} `;
+    setStatus([text, link(result.item.url, t('openItem'))], 'success', target);
   } else if (result.code === 'not-signed-in') {
     setStatus([`${errorMessage(result.code)} `, link(instance, t('signIn'))], 'error', target);
   } else {
@@ -129,12 +143,15 @@ function submit(event) {
         imageUrl: selectedImage,
         name: $('name').value.trim(),
         brand: $('brand').value.trim(),
+        itemType: $('type').value,
+        color: $('color').value,
         notes: $('notes').value.trim(),
         useAi: $('use-ai').checked,
       },
     })
     .catch((error) => ({ ok: false, code: 'unexpected', detail: String(error) }));
 
+  $('last').hidden = true; // about an earlier item
   $('submit').disabled = true;
   setStatus(t('sending'));
 

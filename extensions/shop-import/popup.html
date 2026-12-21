@@ -24,9 +24,7 @@
     </section>
 
     <form id="form" hidden>
-      <p class="hint" id="source"></p>
-
-      <div class="label" data-i18n="photo">Photo</div>
+      <div class="label photo"><span data-i18n="photo">Photo</span><span class="hint" id="source"></span></div>
       <div id="images" class="images" role="radiogroup"></div>
 
       <label>
@@ -37,13 +35,23 @@
         <span data-i18n="brand">Brand</span>
         <input id="brand" maxlength="100" />
       </label>
+      <div class="row">
+        <label>
+          <span data-i18n="type">Type</span>
+          <select id="type"></select>
+        </label>
+        <label>
+          <span data-i18n="colour">Colour</span>
+          <select id="color"></select>
+        </label>
+      </div>
       <label>
         <span data-i18n="notes">Notes</span>
-        <textarea id="notes" rows="3"></textarea>
+        <textarea id="notes" rows="2"></textarea>
       </label>
       <label class="check">
         <input type="checkbox" id="use-ai" checked />
-        <span data-i18n="useAi">Let AI fill in type, colours and the other details</span>
+        <span data-i18n="useAi">Let AI fill in what is left empty</span>
       </label>
 
       <button type="submit" class="primary" id="submit" data-i18n="add">Add to wardrobe</button>
@@ -51,6 +59,7 @@
     </form>
 
     <script src="common.js"></script>
+    <script src="guess.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

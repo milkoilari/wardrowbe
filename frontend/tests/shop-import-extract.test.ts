@@ -14,6 +14,8 @@ type Product = {
   color: string;
   material: string;
   description: string;
+  lang: string;
+  categories: string[];
   images: string[];
 };
 
@@ -74,6 +76,27 @@ describe('shop import: extractProduct', () => {
     expect(product.name).toBe('Wool coat');
     expect(product.price).toBe(199);
     expect(product.currency).toBe('GBP');
+  });
+
+  it("reads the shop's categories and the page's language", () => {
+    const doc = new DOMParser().parseFromString(
+      `<html lang="it-IT"><head>${jsonLd([
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Uomo' },
+            { '@type': 'ListItem', position: 2, item: { '@id': '/camicie', name: 'Camicie' } },
+          ],
+        },
+        { '@type': 'Product', name: 'Mod. 12', category: 'Abbigliamento' },
+      ])}</head></html>`,
+      'text/html',
+    );
+    expect(extractProduct(doc, 'https://shop.example.com/p/12')).toMatchObject({
+      name: 'Mod. 12',
+      lang: 'it-IT',
+      categories: ['Uomo', 'Camicie', 'Abbigliamento'],
+    });
   });
 
   it('takes the variant the URL names from a ProductGroup', () => {

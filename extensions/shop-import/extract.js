@@ -119,6 +119,13 @@ function extractProduct(doc, pageUrl) {
     return variants[0];
   }
 
+  // The shop's categories leading to the product, from the general to the specific.
+  function breadcrumbs(nodes) {
+    const list = nodes.find((n) => types(n).includes('BreadcrumbList'));
+    const steps = list ? [list.itemListElement].flat().filter(Boolean) : [];
+    return steps.map((step) => text(step.name) || text(step.item));
+  }
+
   function fromJsonLd() {
     const nodes = jsonLdNodes();
     const product =
@@ -136,6 +143,7 @@ function extractProduct(doc, pageUrl) {
       color: text(pick('color')),
       material: text(pick('material')),
       description: text(pick('description')),
+      categories: [...breadcrumbs(nodes), ...[product.category].flat().map(text)].filter(Boolean),
       images: [...imageUrls(variant && variant.image), ...imageUrls(product.image)],
     };
   }
@@ -299,6 +307,8 @@ function extractProduct(doc, pageUrl) {
     color: first('color'),
     material: first('material'),
     description: first('description'),
+    lang: (doc.documentElement && doc.documentElement.lang) || '',
+    categories: sources.flatMap((s) => s.categories || []),
     images,
   };
 }

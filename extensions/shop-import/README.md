@@ -20,8 +20,13 @@ From the page you are on, best source first:
 
 You can correct everything before sending it. The page's address, price (with its currency),
 colour and material go in the item's notes, which you can edit too.
-With **Let AI fill in…** checked, wardrowbe's AI tagging fills in the type, colours and the rest,
-as it does for a photo you upload.
+The type and main colour are preselected when the page makes them clear, from the product's name,
+its address or the shop's categories (in English, Italian, Spanish, French and German). Otherwise
+the menus stay on **Not set**. Set them yourself if your wardrowbe runs without AI.
+
+With **Let AI fill in what is left empty** checked, wardrowbe's AI tagging fills in the rest, as it
+does for a photo you upload. It keeps a type and colour set here: choose **Not set** to leave them
+to the AI. Without AI, what is not set stays empty and can be edited in wardrowbe.
 
 Shops often list their photos as thumbnails. When the extension downloads the photo you picked,
 it first asks for it without the size parameter (`width`, `w`, `imwidth`, …), which most CDNs
@@ -73,5 +78,7 @@ token. The token is never stored.
 
 ## Tests
 
-The page reader (`extract.js`) is tested with the frontend's tests:
-`frontend/tests/shop-import-extract.test.ts`.
+The page reader (`extract.js`) and the type and colour guesses (`guess.js`) are tested with the
+frontend's tests: `frontend/tests/shop-import-extract.test.ts` and `shop-import-guess.test.ts`. The
+latter also checks that the menus offer exactly the types and colours in
+`backend/app/data/garment_vocabulary.json`.

@@ -39,7 +39,7 @@
     "message": "Note"
   },
   "useAi": {
-    "message": "Lascia che l'AI compili tipo, colori e gli altri dettagli"
+    "message": "Lascia che l'AI compili ciò che resta vuoto"
   },
   "add": {
     "message": "Aggiungi al guardaroba"
@@ -137,5 +137,197 @@
   },
   "notAdded": {
     "message": "Non aggiunto a wardrowbe"
+  },
+  "type": {
+    "message": "Tipo"
+  },
+  "colour": {
+    "message": "Colore"
+  },
+  "notSet": {
+    "message": "Non impostato"
+  },
+  "type_accessories": {
+    "message": "Accessori"
+  },
+  "type_bag": {
+    "message": "Borsa"
+  },
+  "type_belt": {
+    "message": "Cintura"
+  },
+  "type_blazer": {
+    "message": "Blazer"
+  },
+  "type_blouse": {
+    "message": "Blusa"
+  },
+  "type_bodysuit": {
+    "message": "Body"
+  },
+  "type_boots": {
+    "message": "Stivali"
+  },
+  "type_camisole": {
+    "message": "Top a spalline"
+  },
+  "type_cardigan": {
+    "message": "Cardigan"
+  },
+  "type_coat": {
+    "message": "Cappotto"
+  },
+  "type_dress": {
+    "message": "Vestito"
+  },
+  "type_flats": {
+    "message": "Ballerine"
+  },
+  "type_hat": {
+    "message": "Cappello"
+  },
+  "type_heels": {
+    "message": "Tacchi"
+  },
+  "type_hoodie": {
+    "message": "Felpa con cappuccio"
+  },
+  "type_jacket": {
+    "message": "Giacca"
+  },
+  "type_jeans": {
+    "message": "Jeans"
+  },
+  "type_jumpsuit": {
+    "message": "Tuta"
+  },
+  "type_leggings": {
+    "message": "Leggings"
+  },
+  "type_overalls": {
+    "message": "Salopette"
+  },
+  "type_pants": {
+    "message": "Pantaloni"
+  },
+  "type_polo": {
+    "message": "Polo"
+  },
+  "type_poncho": {
+    "message": "Poncho"
+  },
+  "type_sandals": {
+    "message": "Sandali"
+  },
+  "type_scarf": {
+    "message": "Sciarpa"
+  },
+  "type_shirt": {
+    "message": "Camicia"
+  },
+  "type_shoes": {
+    "message": "Scarpe"
+  },
+  "type_shorts": {
+    "message": "Pantaloncini"
+  },
+  "type_skirt": {
+    "message": "Gonna"
+  },
+  "type_sneakers": {
+    "message": "Sneakers"
+  },
+  "type_socks": {
+    "message": "Calzini"
+  },
+  "type_suit": {
+    "message": "Completo"
+  },
+  "type_sweater": {
+    "message": "Maglione"
+  },
+  "type_sweatshirt": {
+    "message": "Felpa"
+  },
+  "type_t_shirt": {
+    "message": "T-Shirt"
+  },
+  "type_tank_top": {
+    "message": "Canotta"
+  },
+  "type_tie": {
+    "message": "Cravatta"
+  },
+  "type_tights": {
+    "message": "Collant"
+  },
+  "type_top": {
+    "message": "Top"
+  },
+  "type_vest": {
+    "message": "Gilet"
+  },
+  "type_watch": {
+    "message": "Orologio"
+  },
+  "color_beige": {
+    "message": "Beige"
+  },
+  "color_black": {
+    "message": "Nero"
+  },
+  "color_blue": {
+    "message": "Blu"
+  },
+  "color_brown": {
+    "message": "Marrone"
+  },
+  "color_burgundy": {
+    "message": "Borgogna"
+  },
+  "color_cream": {
+    "message": "Crema"
+  },
+  "color_gold": {
+    "message": "Oro"
+  },
+  "color_gray": {
+    "message": "Grigio"
+  },
+  "color_green": {
+    "message": "Verde"
+  },
+  "color_light_blue": {
+    "message": "Azzurro"
+  },
+  "color_navy": {
+    "message": "Blu navy"
+  },
+  "color_olive": {
+    "message": "Oliva"
+  },
+  "color_orange": {
+    "message": "Arancione"
+  },
+  "color_pink": {
+    "message": "Rosa"
+  },
+  "color_purple": {
+    "message": "Viola"
+  },
+  "color_red": {
+    "message": "Rosso"
+  },
+  "color_silver": {
+    "message": "Argento"
+  },
+  "color_tan": {
+    "message": "Marrone chiaro"
+  },
+  "color_white": {
+    "message": "Bianco"
+  },
+  "color_yellow": {
+    "message": "Giallo"
   }
 }

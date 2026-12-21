@@ -129,6 +129,12 @@ async function importProduct(product) {
   if (product.name) form.append('name', product.name);
   if (product.brand) form.append('brand', product.brand);
   if (product.notes) form.append('notes', product.notes);
+  // wardrowbe's AI fills in only what is not set here.
+  if (product.itemType) form.append('type', product.itemType);
+  if (product.color) {
+    form.append('primary_color', product.color);
+    form.append('colors', product.color);
+  }
   form.append('skip_ai', product.useAi ? 'false' : 'true');
 
   let response;

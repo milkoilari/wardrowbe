@@ -39,7 +39,7 @@
     "message": "Notes"
   },
   "useAi": {
-    "message": "Let AI fill in the type, colours and other details"
+    "message": "Let AI fill in what is left empty"
   },
   "add": {
     "message": "Add to wardrobe"
@@ -137,5 +137,197 @@
   },
   "notAdded": {
     "message": "Not added to wardrowbe"
+  },
+  "type": {
+    "message": "Type"
+  },
+  "colour": {
+    "message": "Colour"
+  },
+  "notSet": {
+    "message": "Not set"
+  },
+  "type_accessories": {
+    "message": "Accessories"
+  },
+  "type_bag": {
+    "message": "Bag"
+  },
+  "type_belt": {
+    "message": "Belt"
+  },
+  "type_blazer": {
+    "message": "Blazer"
+  },
+  "type_blouse": {
+    "message": "Blouse"
+  },
+  "type_bodysuit": {
+    "message": "Bodysuit"
+  },
+  "type_boots": {
+    "message": "Boots"
+  },
+  "type_camisole": {
+    "message": "Camisole"
+  },
+  "type_cardigan": {
+    "message": "Cardigan"
+  },
+  "type_coat": {
+    "message": "Coat"
+  },
+  "type_dress": {
+    "message": "Dress"
+  },
+  "type_flats": {
+    "message": "Flats"
+  },
+  "type_hat": {
+    "message": "Hat"
+  },
+  "type_heels": {
+    "message": "Heels"
+  },
+  "type_hoodie": {
+    "message": "Hoodie"
+  },
+  "type_jacket": {
+    "message": "Jacket"
+  },
+  "type_jeans": {
+    "message": "Jeans"
+  },
+  "type_jumpsuit": {
+    "message": "Jumpsuit"
+  },
+  "type_leggings": {
+    "message": "Leggings"
+  },
+  "type_overalls": {
+    "message": "Overalls"
+  },
+  "type_pants": {
+    "message": "Pants"
+  },
+  "type_polo": {
+    "message": "Polo"
+  },
+  "type_poncho": {
+    "message": "Poncho"
+  },
+  "type_sandals": {
+    "message": "Sandals"
+  },
+  "type_scarf": {
+    "message": "Scarf"
+  },
+  "type_shirt": {
+    "message": "Shirt"
+  },
+  "type_shoes": {
+    "message": "Shoes"
+  },
+  "type_shorts": {
+    "message": "Shorts"
+  },
+  "type_skirt": {
+    "message": "Skirt"
+  },
+  "type_sneakers": {
+    "message": "Sneakers"
+  },
+  "type_socks": {
+    "message": "Socks"
+  },
+  "type_suit": {
+    "message": "Suit"
+  },
+  "type_sweater": {
+    "message": "Sweater"
+  },
+  "type_sweatshirt": {
+    "message": "Sweatshirt"
+  },
+  "type_t_shirt": {
+    "message": "T-Shirt"
+  },
+  "type_tank_top": {
+    "message": "Tank Top"
+  },
+  "type_tie": {
+    "message": "Tie"
+  },
+  "type_tights": {
+    "message": "Tights"
+  },
+  "type_top": {
+    "message": "Top"
+  },
+  "type_vest": {
+    "message": "Vest"
+  },
+  "type_watch": {
+    "message": "Watch"
+  },
+  "color_beige": {
+    "message": "Beige"
+  },
+  "color_black": {
+    "message": "Black"
+  },
+  "color_blue": {
+    "message": "Blue"
+  },
+  "color_brown": {
+    "message": "Brown"
+  },
+  "color_burgundy": {
+    "message": "Burgundy"
+  },
+  "color_cream": {
+    "message": "Cream"
+  },
+  "color_gold": {
+    "message": "Gold"
+  },
+  "color_gray": {
+    "message": "Gray"
+  },
+  "color_green": {
+    "message": "Green"
+  },
+  "color_light_blue": {
+    "message": "Light Blue"
+  },
+  "color_navy": {
+    "message": "Navy"
+  },
+  "color_olive": {
+    "message": "Olive"
+  },
+  "color_orange": {
+    "message": "Orange"
+  },
+  "color_pink": {
+    "message": "Pink"
+  },
+  "color_purple": {
+    "message": "Purple"
+  },
+  "color_red": {
+    "message": "Red"
+  },
+  "color_silver": {
+    "message": "Silver"
+  },
+  "color_tan": {
+    "message": "Tan"
+  },
+  "color_white": {
+    "message": "White"
+  },
+  "color_yellow": {
+    "message": "Yellow"
   }
 }
