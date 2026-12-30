@@ -1,0 +1,149 @@
+// The shop-import browser extension's service worker (background.js): what it sends to wardrowbe
+// for a garment alone, and for a garment with a new outfit that starts from it.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const root = path.resolve(__dirname, '../..');
+const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
+const BASE = 'https://wardrobe.example.com';
+const ITEM = '11111111-1111-4111-8111-111111111111';
+
+type Call = { method: string; path: string; body: unknown };
+type Outcome = {
+  item: { id: string; url: string; existing?: boolean };
+  outfit?: { id: string; url: string };
+  warning?: string;
+};
+type Reply = { status: number; body?: unknown };
+
+const json = ({ status, body = {} }: Reply) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+function load(replies: Record<string, Reply> = {}, granted = true) {
+  const calls: Call[] = [];
+  const asked: string[][] = [];
+  const listener = { addListener: () => {} };
+  const chrome = {
+    i18n: { getMessage: (key: string, args?: string[]) => [key, ...(args ?? [])].join('|') },
+    storage: { sync: { get: async () => ({ instanceUrl: BASE }) }, session: {} },
+    permissions: {
+      contains: async ({ origins }: { origins: string[] }) => {
+        asked.push(origins);
+        return granted;
+      },
+      onAdded: listener,
+    },
+    notifications: { onClicked: listener },
+    runtime: { onInstalled: listener, onMessage: listener },
+  };
+  const known: Record<string, Reply> = {
+    'POST /items': { status: 201, body: { id: ITEM } },
+    'POST /outfits/studio': { status: 201, body: { id: 'o1' } },
+    'PUT /outfits/o1/photos/worn': { status: 200 },
+    [`POST /items/${ITEM}/analyze`]: { status: 200 },
+    ...replies,
+  };
+  const fetchStub = async (url: string, init: { method?: string; body?: unknown } = {}) => {
+    if (url === `${BASE}/api/auth/session`) return json({ status: 200, body: { accessToken: 'token' } });
+    if (!url.startsWith(BASE)) {
+      if (url.includes('refused')) return json({ status: 403 });
+      return new Response(new Blob(['photo'], { type: 'image/jpeg' }), { headers: { 'content-type': 'image/jpeg' } });
+    }
+    const call = { method: init.method ?? 'GET', path: url.slice(`${BASE}/api/v1`.length), body: init.body };
+    calls.push(call);
+    return json(known[`${call.method} ${call.path}`] ?? { status: 404 });
+  };
+  const scope = {};
+  const source = `${read('extensions/shop-import/common.js')}\n${read('extensions/shop-import/background.js')}`;
+  const importProduct = new Function('chrome', 'fetch', 'self', 'importScripts', `${source}\nreturn importProduct;`)(
+    chrome,
+    fetchStub,
+    scope,
+    () => {},
+  ) as (product: unknown) => Promise<Outcome>;
+  return { calls, asked, importProduct, sent: () => calls.map((c) => `${c.method} ${c.path}`) };
+}
+
+const coat = { imageUrl: 'https://shop.example/coat.jpg', name: 'Wool coat', useAi: true, outfit: null };
+const withOutfit = { ...coat, outfit: { wornImageUrl: 'https://cdn.example/worn.jpg', occasion: 'casual' } };
+
+describe('shop import: garment alone', () => {
+  it('sends the item only, and leaves its analysis to wardrowbe', async () => {
+    const { importProduct, calls, sent } = load();
+    const result = await importProduct(coat);
+    expect(sent()).toEqual(['POST /items']);
+    expect((calls[0].body as FormData).get('skip_ai')).toBe('false');
+    expect(result).toEqual({ item: { id: ITEM, url: `${BASE}/dashboard/wardrobe?item=${ITEM}` } });
+  });
+
+  it('refuses a photo already in the wardrobe', async () => {
+    const { importProduct } = load({
+      'POST /items': { status: 409, body: { error_code: 'DUPLICATE_ITEM', detail: `Duplicate (ID: ${ITEM})` } },
+    });
+    await expect(importProduct(coat)).rejects.toMatchObject({ code: 'duplicate' });
+  });
+});
+
+describe('shop import: garment and new outfit', () => {
+  it('makes the outfit before asking for the analysis, as an outfit only takes ready items', async () => {
+    const { importProduct, calls, asked, sent } = load();
+    const result = await importProduct(withOutfit);
+    expect(sent()).toEqual([
+      'POST /items',
+      'POST /outfits/studio',
+      'PUT /outfits/o1/photos/worn',
+      `POST /items/${ITEM}/analyze`,
+    ]);
+    expect((calls[0].body as FormData).get('skip_ai')).toBe('true');
+    expect(JSON.parse(calls[1].body as string)).toEqual({ items: [ITEM], occasion: 'casual', source_item_id: ITEM });
+    expect((calls[2].body as FormData).get('photo')).toBeInstanceOf(File);
+    expect(asked[0]).toEqual([`${BASE}/*`, 'https://shop.example/*', 'https://cdn.example/*']);
+    expect(result.outfit?.url).toBe(`${BASE}/dashboard/outfits/o1`);
+    expect(result.warning).toBeUndefined();
+  });
+
+  it('asks for no analysis when the user wants none', async () => {
+    const { importProduct, sent } = load();
+    await importProduct({ ...withOutfit, useAi: false });
+    expect(sent()).not.toContain(`POST /items/${ITEM}/analyze`);
+  });
+
+  it('starts from the item already in the wardrobe', async () => {
+    const { importProduct, sent } = load({
+      'POST /items': { status: 409, body: { error_code: 'DUPLICATE_ITEM', detail: `Duplicate (ID: ${ITEM})` } },
+    });
+    const result = await importProduct(withOutfit);
+    expect(result.item).toMatchObject({ id: ITEM, existing: true });
+    expect(sent()).toEqual(['POST /items', 'POST /outfits/studio', 'PUT /outfits/o1/photos/worn']);
+  });
+
+  it('adds nothing when the shop refuses the worn photo', async () => {
+    const { importProduct, calls } = load();
+    const outfit = { wornImageUrl: 'https://cdn.example/refused.jpg', occasion: 'casual' };
+    await expect(importProduct({ ...coat, outfit })).rejects.toMatchObject({ code: 'image-download' });
+    expect(calls).toEqual([]);
+  });
+
+  it('keeps the item, with a warning, when the outfit fails', async () => {
+    const { importProduct } = load({ 'POST /outfits/studio': { status: 503, body: { detail: 'Studio is off' } } });
+    const result = await importProduct(withOutfit);
+    expect(result.item.id).toBe(ITEM);
+    expect(result.outfit).toBeUndefined();
+    expect(result.warning).toBe('warningNoOutfit|Studio is off');
+  });
+
+  it('explains that an item still being analysed cannot go in an outfit yet', async () => {
+    const { importProduct } = load({
+      'POST /outfits/studio': { status: 403, body: { error_code: 'OUTFIT_ITEM_OWNERSHIP', detail: 'Not yours' } },
+    });
+    expect((await importProduct(withOutfit)).warning).toBe('warningItemNotReady');
+  });
+
+  it('says when wardrowbe is too old for outfit photos', async () => {
+    const { importProduct } = load({ 'PUT /outfits/o1/photos/worn': { status: 404, body: { detail: 'Not Found' } } });
+    const result = await importProduct(withOutfit);
+    expect(result.outfit?.id).toBe('o1');
+    expect(result.warning).toBe('warningOldServer');
+  });
+});

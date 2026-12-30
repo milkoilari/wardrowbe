@@ -4,7 +4,8 @@
 const $ = (id) => document.getElementById(id);
 
 let product = null;
-let selectedImage = null;
+const picked = { item: null, worn: null };
+let slot = 'item';
 // Read once at start: the permission request below must come before any await in the click.
 let instance = null;
 
@@ -24,15 +25,57 @@ function defaultNotes(p) {
   return lines.join('\n');
 }
 
+const addsOutfit = () => $('add-as').value === 'outfit';
+
+// Marks the photos picked so far. With a new outfit there are two, and `slot` is the one a click
+// sets: the photo of the garment, or the one of it being worn.
+function markImages() {
+  const outfit = addsOutfit();
+  for (const button of $('images').querySelectorAll('.image')) {
+    const url = button.dataset.url;
+    button.setAttribute('aria-checked', String(picked[slot] === url));
+    const uses = outfit ? ['item', 'worn'].filter((use) => picked[use] === url) : [];
+    const badge = button.querySelector('.badge');
+    badge.textContent = uses.map((use) => t(use === 'item' ? 'badgeItem' : 'badgeWorn')).join(' + ');
+    badge.hidden = !uses.length;
+  }
+  $('slot-item').setAttribute('aria-pressed', String(slot === 'item'));
+  $('slot-worn').setAttribute('aria-pressed', String(slot === 'worn'));
+}
+
+function setSlot(next) {
+  slot = next;
+  markImages();
+}
+
+// The first photo not already picked for the garment, or that same one if the shop has no other.
+function otherImage() {
+  const urls = [...$('images').querySelectorAll('.image')].map((button) => button.dataset.url);
+  return urls.find((url) => url !== picked.item) || urls[0] || null;
+}
+
+function changeAddAs() {
+  const outfit = addsOutfit();
+  $('occasion-field').hidden = !outfit;
+  $('photo-label').hidden = outfit;
+  $('slots').hidden = !outfit;
+  $('submit').textContent = t(outfit ? 'addOutfit' : 'add');
+  if (outfit && !picked.worn) picked.worn = otherImage();
+  setSlot(outfit ? 'worn' : 'item');
+}
+
 function renderImages(urls) {
   const container = $('images');
+  picked.item = urls[0] || null;
+  picked.worn = null;
   container.replaceChildren(
-    ...urls.map((url, index) => {
+    ...urls.map((url) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'image';
       button.setAttribute('role', 'radio');
       button.title = url;
+      button.dataset.url = url;
       const img = document.createElement('img');
       img.src = url;
       img.alt = '';
@@ -41,36 +84,33 @@ function renderImages(urls) {
       // A photo that does not load cannot be imported either.
       img.addEventListener('error', () => {
         button.remove();
-        if (selectedImage === url) {
-          const next = container.querySelector('.image');
-          if (next) next.click();
-          else selectedImage = null;
-        }
+        if (picked.item === url) picked.item = container.querySelector('.image')?.dataset.url || null;
+        if (picked.worn === url) picked.worn = otherImage();
+        markImages();
       });
-      button.append(img);
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      button.append(img, badge);
       button.addEventListener('click', () => {
-        selectedImage = url;
-        for (const other of container.querySelectorAll('.image')) {
-          other.setAttribute('aria-checked', String(other === button));
-        }
+        // Taking the photo picked for the other use swaps the two.
+        const other = slot === 'item' ? 'worn' : 'item';
+        if (addsOutfit() && picked[other] === url) picked[other] = picked[slot];
+        picked[slot] = url;
+        markImages();
       });
-      if (index === 0) {
-        selectedImage = url;
-        button.setAttribute('aria-checked', 'true');
-      } else {
-        button.setAttribute('aria-checked', 'false');
-      }
       return button;
     }),
   );
+  markImages();
 }
 
-// A menu of wardrowbe's own values, by their translated names, after an empty "not set" choice.
-function fillMenu(id, prefix, values, selected) {
+// A menu of wardrowbe's own values, by their translated names, after an empty "not set" choice
+// unless a value is required.
+function fillMenu(id, prefix, values, selected, optional = true) {
   const options = values
     .map((value) => new Option(t(`${prefix}_${value.replace(/-/g, '_')}`), value))
     .sort((a, b) => a.text.localeCompare(b.text));
-  $(id).replaceChildren(new Option(t('notSet'), ''), ...options);
+  $(id).replaceChildren(...(optional ? [new Option(t('notSet'), '')] : []), ...options);
   $(id).value = selected;
 }
 
@@ -89,6 +129,7 @@ function render(p) {
   const guess = guessDetails(p);
   fillMenu('type', 'type', ITEM_TYPES, guess.type);
   fillMenu('color', 'color', ITEM_COLORS, guess.color);
+  fillMenu('occasion', 'occasion', OCCASIONS, DEFAULT_OCCASION, false);
   $('notes').value = defaultNotes(p);
   show('form');
 }
@@ -114,8 +155,11 @@ function showResult(result, target = 'status') {
     // Under the form the item is the one on screen; the banner above it may be another.
     // Cut to keep the banner on one line, and the popup under Chrome's height limit.
     const short = (result.name || '').length > 18 ? `${result.name.slice(0, 17).trim()}…` : result.name;
-    const text = target === 'last' && short ? `✓ ${short}: ` : `${t('added')} `;
-    setStatus([text, link(result.item.url, t('openItem'))], 'success', target);
+    const text = target === 'last' && short ? `✓ ${short}: ` : `${outcomeText(result)} `;
+    const open = result.outfit ? link(result.outfit.url, t('openOutfit')) : link(result.item.url, t('openItem'));
+    // The garment is in, but part of what was asked for its outfit is not: say so in either place.
+    if (result.warning) setStatus([`${result.warning} `, open], 'error', target);
+    else setStatus([text, open], 'success', target);
   } else if (result.code === 'not-signed-in') {
     setStatus([`${errorMessage(result.code)} `, link(instance, t('signIn'))], 'error', target);
   } else {
@@ -125,7 +169,8 @@ function showResult(result, target = 'status') {
 
 function submit(event) {
   event.preventDefault();
-  if (!product || !selectedImage) {
+  const outfit = addsOutfit();
+  if (!product || !picked.item || (outfit && !picked.worn)) {
     setStatus(t('errorNoPhoto'), 'error');
     return;
   }
@@ -133,22 +178,21 @@ function submit(event) {
   // Both calls start in the click itself. The service worker keeps the item and sends it as soon
   // as Chrome grants access to wardrowbe and to the photo's host: the first time a host is asked
   // for, Chrome's prompt closes this popup, and the result then arrives as a notification.
+  const sentProduct = {
+    imageUrl: picked.item,
+    name: $('name').value.trim(),
+    brand: $('brand').value.trim(),
+    itemType: $('type').value,
+    color: $('color').value,
+    notes: $('notes').value.trim(),
+    useAi: $('use-ai').checked,
+    outfit: outfit ? { wornImageUrl: picked.worn, occasion: $('occasion').value } : null,
+  };
   const asked = chrome.permissions
-    .request({ origins: [originPattern(instance), originPattern(selectedImage)] })
+    .request({ origins: neededOrigins(instance, sentProduct) })
     .catch(() => false);
   const sent = chrome.runtime
-    .sendMessage({
-      type: 'wardrowbe-import',
-      product: {
-        imageUrl: selectedImage,
-        name: $('name').value.trim(),
-        brand: $('brand').value.trim(),
-        itemType: $('type').value,
-        color: $('color').value,
-        notes: $('notes').value.trim(),
-        useAi: $('use-ai').checked,
-      },
-    })
+    .sendMessage({ type: 'wardrowbe-import', product: sentProduct })
     .catch((error) => ({ ok: false, code: 'unexpected', detail: String(error) }));
 
   $('last').hidden = true; // about an earlier item
@@ -178,6 +222,8 @@ async function showLastResult() {
   if (!lastResult || Date.now() - lastResult.at > 30 * 60 * 1000) return;
   await chrome.storage.session.remove('lastResult');
   showResult(lastResult, 'last');
+  // A longer message takes a line from the notes, to stay under Chrome's height limit.
+  if (!lastResult.ok || lastResult.warning) $('notes').rows = 1;
 }
 
 async function start() {
@@ -196,6 +242,9 @@ async function start() {
   $('settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('open-settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('form').addEventListener('submit', submit);
+  $('add-as').addEventListener('change', changeAddAs);
+  $('slot-item').addEventListener('click', () => setSlot('item'));
+  $('slot-worn').addEventListener('click', () => setSlot('worn'));
 
   instance = await getInstanceUrl();
   if (!instance) {

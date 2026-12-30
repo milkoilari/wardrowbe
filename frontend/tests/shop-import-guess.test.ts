@@ -10,23 +10,28 @@ type Page = { name?: string; brand?: string; color?: string; url?: string; lang?
 type Guesser = {
   ITEM_TYPES: string[];
   ITEM_COLORS: string[];
+  OCCASIONS: string[];
+  DEFAULT_OCCASION: string;
   TYPE_WORDS: Record<string, Record<string, string[]>>;
   COLOR_WORDS: Record<string, string[]>;
   guessDetails: (page: Page) => { type: string; color: string };
 };
 const loaded = { exports: {} as Guesser };
 new Function('module', read('extensions/shop-import/guess.js'))(loaded);
-const { ITEM_TYPES, ITEM_COLORS, TYPE_WORDS, COLOR_WORDS, guessDetails } = loaded.exports;
+const { ITEM_TYPES, ITEM_COLORS, OCCASIONS, DEFAULT_OCCASION, TYPE_WORDS, COLOR_WORDS, guessDetails } = loaded.exports;
 
 const vocabulary = JSON.parse(read('backend/app/data/garment_vocabulary.json')) as {
   types: { value: string }[];
   colors: { value: string }[];
+  occasions: { value: string }[];
 };
 
 describe('shop import: vocabulary', () => {
-  it("offers exactly wardrowbe's types and colours", () => {
+  it("offers exactly wardrowbe's types, colours and occasions", () => {
     expect([...ITEM_TYPES].sort()).toEqual(vocabulary.types.map((x) => x.value).sort());
     expect([...ITEM_COLORS].sort()).toEqual(vocabulary.colors.map((x) => x.value).sort());
+    expect([...OCCASIONS].sort()).toEqual(vocabulary.occasions.map((x) => x.value).sort());
+    expect(OCCASIONS).toContain(DEFAULT_OCCASION);
   });
 
   it('guesses only values it offers', () => {
@@ -37,7 +42,7 @@ describe('shop import: vocabulary', () => {
 
   it.each(['en', 'it'])('names every choice in %s', (lang) => {
     const messages = JSON.parse(read(`extensions/shop-import/_locales/${lang}/messages.json`));
-    const keys = [...ITEM_TYPES.map((x) => `type_${x}`), ...ITEM_COLORS.map((x) => `color_${x}`)];
+    const keys = [...ITEM_TYPES.map((x) => `type_${x}`), ...ITEM_COLORS.map((x) => `color_${x}`), ...OCCASIONS.map((x) => `occasion_${x}`)];
     expect(keys.filter((key) => !messages[key.replace(/-/g, '_')]?.message)).toEqual([]);
   });
 });

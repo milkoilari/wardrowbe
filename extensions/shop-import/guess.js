@@ -15,6 +15,14 @@ const ITEM_COLORS = [
   'yellow', 'orange', 'purple', 'brown', 'tan', 'beige', 'cream', 'gold', 'silver',
 ];
 
+// An outfit needs an occasion: these are wardrowbe's, and the one it uses by default.
+const OCCASIONS = [
+  'casual', 'office', 'work', 'formal', 'smart-casual', 'business-casual', 'date', 'party',
+  'sporty', 'sport', 'outdoor', 'travel', 'lounge', 'beach', 'interview', 'wedding', 'dinner',
+  'brunch', 'gym', 'running', 'hiking', 'weekend',
+];
+const DEFAULT_OCCASION = 'casual';
+
 // Words are written without accents or hyphens, as plainWords() leaves them. A type of '' marks a
 // phrase that names no garment, so that the shorter word inside it is not taken for one.
 const TYPE_WORDS = {
@@ -309,5 +317,5 @@ function guessDetails(product) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ITEM_TYPES, ITEM_COLORS, TYPE_WORDS, COLOR_WORDS, guessDetails };
+  module.exports = { ITEM_TYPES, ITEM_COLORS, OCCASIONS, DEFAULT_OCCASION, TYPE_WORDS, COLOR_WORDS, guessDetails };
 }

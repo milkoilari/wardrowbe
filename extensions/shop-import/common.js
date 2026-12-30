@@ -22,6 +22,18 @@ function originPattern(url) {
   return `${new URL(url).origin}/*`;
 }
 
+// The hosts an import has to reach: wardrowbe and those of the photos it takes.
+function neededOrigins(base, product) {
+  const urls = [base, product.imageUrl, product.outfit && product.outfit.wornImageUrl].filter(Boolean);
+  return [...new Set(urls.map(originPattern))];
+}
+
+// What a finished import added.
+function outcomeText(result) {
+  if (!result.outfit) return t('added');
+  return t(result.item.existing ? 'addedOutfitExisting' : 'addedOutfit');
+}
+
 async function getInstanceUrl() {
   return (await chrome.storage.sync.get(STORAGE_KEY))[STORAGE_KEY] || null;
 }
@@ -67,6 +79,8 @@ if (typeof self !== 'undefined') {
     ALL_SITES,
     normaliseInstanceUrl,
     originPattern,
+    neededOrigins,
+    outcomeText,
     getInstanceUrl,
     localise,
     t,

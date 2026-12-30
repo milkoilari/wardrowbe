@@ -329,5 +329,129 @@
   },
   "color_yellow": {
     "message": "Yellow"
+  },
+  "addAs": {
+    "message": "Add as"
+  },
+  "addAsItem": {
+    "message": "Item"
+  },
+  "addAsOutfit": {
+    "message": "Item + new outfit"
+  },
+  "occasion": {
+    "message": "Occasion"
+  },
+  "photoItem": {
+    "message": "Item photo"
+  },
+  "photoWorn": {
+    "message": "Worn photo"
+  },
+  "badgeItem": {
+    "message": "Item"
+  },
+  "badgeWorn": {
+    "message": "Worn"
+  },
+  "addOutfit": {
+    "message": "Add item and outfit"
+  },
+  "addedOutfit": {
+    "message": "Item and outfit added."
+  },
+  "addedOutfitExisting": {
+    "message": "Outfit added, from the item already in your wardrobe."
+  },
+  "openOutfit": {
+    "message": "Open the outfit"
+  },
+  "warningNoOutfit": {
+    "message": "Item in your wardrobe, but outfit not created: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "warningNoPhoto": {
+    "message": "Item and outfit added, but not the worn photo: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "warningOldServer": {
+    "message": "Item and outfit added, but not the worn photo: your wardrowbe needs version 1.16 or later."
+  },
+  "occasion_casual": {
+    "message": "Casual"
+  },
+  "occasion_office": {
+    "message": "Office"
+  },
+  "occasion_work": {
+    "message": "Work"
+  },
+  "occasion_formal": {
+    "message": "Formal"
+  },
+  "occasion_smart_casual": {
+    "message": "Smart casual"
+  },
+  "occasion_business_casual": {
+    "message": "Business casual"
+  },
+  "occasion_date": {
+    "message": "Date"
+  },
+  "occasion_party": {
+    "message": "Party"
+  },
+  "occasion_sporty": {
+    "message": "Sporty"
+  },
+  "occasion_sport": {
+    "message": "Sport"
+  },
+  "occasion_outdoor": {
+    "message": "Outdoor"
+  },
+  "occasion_travel": {
+    "message": "Travel"
+  },
+  "occasion_lounge": {
+    "message": "Lounge"
+  },
+  "occasion_beach": {
+    "message": "Beach"
+  },
+  "occasion_interview": {
+    "message": "Interview"
+  },
+  "occasion_wedding": {
+    "message": "Wedding"
+  },
+  "occasion_dinner": {
+    "message": "Dinner"
+  },
+  "occasion_brunch": {
+    "message": "Brunch"
+  },
+  "occasion_gym": {
+    "message": "Gym"
+  },
+  "occasion_running": {
+    "message": "Running"
+  },
+  "occasion_hiking": {
+    "message": "Hiking"
+  },
+  "occasion_weekend": {
+    "message": "Weekend"
+  },
+  "warningItemNotReady": {
+    "message": "The item is in your wardrobe but cannot go in an outfit now: it is still being analysed, or archived. Try again later."
   }
 }

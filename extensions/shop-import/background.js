@@ -114,16 +114,23 @@ async function readError(response) {
   };
 }
 
-async function importProduct(product) {
-  const base = await getInstanceUrl();
-  if (!base) throw new ImportError('not-configured');
+async function callApi(base, token, method, path, body) {
+  const json = body && !(body instanceof FormData);
+  try {
+    return await fetch(`${base}/api/v1${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, ...(json ? { 'Content-Type': 'application/json' } : {}) },
+      body: json ? JSON.stringify(body) : body,
+      credentials: 'omit',
+    });
+  } catch {
+    throw new ImportError('unreachable');
+  }
+}
 
-  const granted = await chrome.permissions.contains({ origins: [originPattern(base), originPattern(product.imageUrl)] });
-  if (!granted) throw new ImportError('no-permission');
+const itemLink = (base, id) => ({ id, url: `${base}/dashboard/wardrobe?item=${encodeURIComponent(id)}` });
 
-  const token = await accessToken(base);
-  const { blob, type } = await downloadImage(product.imageUrl);
-
+async function createItem(base, token, product, { blob, type }) {
   const form = new FormData();
   form.append('image', new File([blob], fileName(product, type), { type }));
   if (product.name) form.append('name', product.name);
@@ -135,30 +142,80 @@ async function importProduct(product) {
     form.append('primary_color', product.color);
     form.append('colors', product.color);
   }
-  form.append('skip_ai', product.useAi ? 'false' : 'true');
+  // An outfit only takes items that are ready, which one being analysed is not: with an outfit
+  // to make, the analysis is asked for after it.
+  form.append('skip_ai', product.useAi && !product.outfit ? 'false' : 'true');
 
-  let response;
-  try {
-    response = await fetch(`${base}/api/v1/items`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-      body: form,
-      credentials: 'omit',
-    });
-  } catch {
-    throw new ImportError('unreachable');
-  }
+  const response = await callApi(base, token, 'POST', '/items', form);
+  if (response.status === 201) return itemLink(base, (await response.json()).id);
 
-  if (response.status === 201) {
-    const item = await response.json();
-    return { id: item.id, url: `${base}/dashboard/wardrobe?item=${encodeURIComponent(item.id)}` };
-  }
   const error = await readError(response);
   if (response.status === 401) throw new ImportError('not-signed-in');
-  if (response.status === 409 || error.code === 'DUPLICATE_ITEM') throw new ImportError('duplicate', error.message);
+  if (response.status === 409 || error.code === 'DUPLICATE_ITEM') {
+    // The garment is already there, and wardrowbe says which one it is: the outfit starts from it.
+    const known = product.outfit && /\(ID: ([0-9a-f-]{36})\)/i.exec(error.message);
+    if (known) return { ...itemLink(base, known[1]), existing: true };
+    throw new ImportError('duplicate', error.message);
+  }
   if (response.status === 413 || error.code === 'IMAGE_TOO_LARGE') throw new ImportError('too-large', error.message);
   if (error.code === 'INVALID_IMAGE') throw new ImportError('image-format', error.message);
   throw new ImportError('server', error.message);
+}
+
+// Starts an outfit from the item, with the photo of it being worn. The item is already in the
+// wardrobe by now, so what goes wrong here is a warning beside it and not a failed import.
+async function createOutfit(base, token, product, item, worn) {
+  let outfit = null;
+  try {
+    const created = await callApi(base, token, 'POST', '/outfits/studio', {
+      items: [item.id],
+      occasion: product.outfit.occasion,
+      source_item_id: item.id,
+    });
+    if (!created.ok) {
+      const error = await readError(created);
+      // wardrowbe answers this for any item that is not ready, such as one still being analysed.
+      if (error.code === 'OUTFIT_ITEM_OWNERSHIP') return { warning: t('warningItemNotReady') };
+      return { warning: t('warningNoOutfit', [error.message]) };
+    }
+    const { id } = await created.json();
+    outfit = { id, url: `${base}/dashboard/outfits/${encodeURIComponent(id)}` };
+
+    const form = new FormData();
+    form.append('photo', new File([worn.blob], fileName(product, worn.type), { type: worn.type }));
+    const stored = await callApi(base, token, 'PUT', `/outfits/${encodeURIComponent(id)}/photos/worn`, form);
+    if (stored.ok) return { outfit };
+    const error = await readError(stored);
+    // No such address: a wardrowbe from before outfits had photos.
+    const old = stored.status === 405 || (stored.status === 404 && !error.code);
+    return { outfit, warning: old ? t('warningOldServer') : t('warningNoPhoto', [error.message]) };
+  } catch (error) {
+    const detail = errorMessage(error.code || 'unexpected', error.detail || String(error.message || error));
+    return { outfit, warning: t(outfit ? 'warningNoPhoto' : 'warningNoOutfit', [detail]) };
+  }
+}
+
+async function importProduct(product) {
+  const base = await getInstanceUrl();
+  if (!base) throw new ImportError('not-configured');
+
+  const granted = await chrome.permissions.contains({ origins: neededOrigins(base, product) });
+  if (!granted) throw new ImportError('no-permission');
+
+  const token = await accessToken(base);
+  // Both photos first, so that one the shop refuses leaves nothing half made.
+  const photo = await downloadImage(product.imageUrl);
+  const worn = product.outfit ? await downloadImage(product.outfit.wornImageUrl) : null;
+
+  const item = await createItem(base, token, product, photo);
+  if (!product.outfit) return { item };
+
+  const made = await createOutfit(base, token, product, item, worn);
+  if (product.useAi && !item.existing) {
+    // The item stands without it, and its page can ask for the analysis again.
+    await callApi(base, token, 'POST', `/items/${encodeURIComponent(item.id)}/analyze`).catch(() => {});
+  }
+  return { item, ...made };
 }
 
 // ---- Running an import -------------------------------------------------------------------
@@ -177,15 +234,11 @@ const PENDING_TTL_MS = 5 * 60 * 1000;
 const replies = new Map(); // pending id → sendResponse of a popup still open
 let running = null;
 
-function originsFor(base, product) {
-  return [originPattern(base), originPattern(product.imageUrl)];
-}
-
 async function notify(result) {
-  const title = result.ok ? t('added') : t('notAdded');
-  const message = result.ok ? result.name || t('openItem') : result.message;
+  const title = result.ok ? outcomeText(result) : t('notAdded');
+  const message = result.warning || (result.ok ? result.name || t('openItem') : result.message);
   try {
-    await chrome.notifications.create(result.ok ? `item:${result.item.url}` : `error:${Date.now()}`, {
+    await chrome.notifications.create(result.ok ? `item:${(result.outfit || result.item).url}` : `error:${Date.now()}`, {
       type: 'basic',
       iconUrl: 'icons/icon-128.png',
       title,
@@ -195,8 +248,8 @@ async function notify(result) {
   } catch {
     // Notifications turned off: the toolbar button and the popup still tell.
   }
-  await chrome.action.setBadgeBackgroundColor({ color: result.ok ? '#067647' : '#b42318' });
-  await chrome.action.setBadgeText({ text: result.ok ? '✓' : '!' });
+  await chrome.action.setBadgeBackgroundColor({ color: result.ok && !result.warning ? '#067647' : '#b42318' });
+  await chrome.action.setBadgeText({ text: result.ok && !result.warning ? '✓' : '!' });
 }
 
 async function popupOpen() {
@@ -237,10 +290,10 @@ async function runPending() {
       await finish(pending.id, { ok: false, code: 'not-configured', message: errorMessage('not-configured') });
       return;
     }
-    if (!(await chrome.permissions.contains({ origins: originsFor(base, pending.product) }))) return;
+    if (!(await chrome.permissions.contains({ origins: neededOrigins(base, pending.product) }))) return;
     try {
-      const item = await importProduct(pending.product);
-      await finish(pending.id, { ok: true, item, name: pending.product.name });
+      const added = await importProduct(pending.product);
+      await finish(pending.id, { ok: true, ...added, name: pending.product.name });
     } catch (error) {
       const code = error.code || 'unexpected';
       const detail = error.detail || String(error.message || error);

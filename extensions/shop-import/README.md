@@ -33,6 +33,19 @@ it first asks for it without the size parameter (`width`, `w`, `imwidth`, …), 
 answer with the original photo, and falls back to the URL as listed. Formats wardrowbe does not
 take (AVIF, GIF…) are converted to JPEG.
 
+## Item, or item and outfit
+
+**Add as** offers two choices:
+
+- **Item** adds the garment alone.
+- **Item + new outfit** also makes an outfit that starts from the garment, with the shop's photo of
+  it being worn. Pick two photos, **Item photo** and **Worn photo**, and the outfit's occasion. Then
+  open the outfit in wardrowbe to add the other garments.
+
+If the garment's photo is already in your wardrobe, the outfit starts from that item. If the
+outfit or its photo cannot be saved, the item stays and the extension says what is missing.
+Outfit photos need wardrowbe 1.16 or later; on an older one the outfit is made without its photo.
+
 ## Install
 
 1. Open `chrome://extensions` and switch on **Developer mode**.
@@ -66,7 +79,8 @@ making it a required permission instead would show a warning about all sites at 
 Like the wardrowbe web app: it reads the API token from the sign-in session at
 `<your wardrowbe>/api/auth/session` (your browser sends wardrowbe's session cookie because you
 let the extension reach that address), then sends the item to `POST /api/v1/items` with that
-token. The token is never stored.
+token. An outfit then goes to `POST /api/v1/outfits/studio` and its photo to
+`PUT /api/v1/outfits/<id>/photos/worn`. The token is never stored.
 
 ## Known limits
 
@@ -80,5 +94,6 @@ token. The token is never stored.
 
 The page reader (`extract.js`) and the type and colour guesses (`guess.js`) are tested with the
 frontend's tests: `frontend/tests/shop-import-extract.test.ts` and `shop-import-guess.test.ts`. The
-latter also checks that the menus offer exactly the types and colours in
-`backend/app/data/garment_vocabulary.json`.
+latter also checks that the menus offer exactly the types, colours and occasions in
+`backend/app/data/garment_vocabulary.json`. `shop-import-outfit.test.ts` covers what the service
+worker (`background.js`) sends.

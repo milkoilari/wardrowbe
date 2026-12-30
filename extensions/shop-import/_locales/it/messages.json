@@ -329,5 +329,129 @@
   },
   "color_yellow": {
     "message": "Giallo"
+  },
+  "addAs": {
+    "message": "Aggiungi come"
+  },
+  "addAsItem": {
+    "message": "Capo"
+  },
+  "addAsOutfit": {
+    "message": "Capo + nuovo outfit"
+  },
+  "occasion": {
+    "message": "Occasione"
+  },
+  "photoItem": {
+    "message": "Foto capo"
+  },
+  "photoWorn": {
+    "message": "Foto indossata"
+  },
+  "badgeItem": {
+    "message": "Capo"
+  },
+  "badgeWorn": {
+    "message": "Indossata"
+  },
+  "addOutfit": {
+    "message": "Aggiungi capo e outfit"
+  },
+  "addedOutfit": {
+    "message": "Capo e outfit aggiunti."
+  },
+  "addedOutfitExisting": {
+    "message": "Outfit aggiunto, dal capo già nel tuo guardaroba."
+  },
+  "openOutfit": {
+    "message": "Apri l'outfit"
+  },
+  "warningNoOutfit": {
+    "message": "Capo nel guardaroba, ma outfit non creato: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "warningNoPhoto": {
+    "message": "Capo e outfit aggiunti, ma non la foto indossata: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "warningOldServer": {
+    "message": "Capo e outfit aggiunti, ma non la foto indossata: il tuo wardrowbe deve essere almeno alla versione 1.16."
+  },
+  "occasion_casual": {
+    "message": "Casual"
+  },
+  "occasion_office": {
+    "message": "Ufficio"
+  },
+  "occasion_work": {
+    "message": "Lavoro"
+  },
+  "occasion_formal": {
+    "message": "Formale"
+  },
+  "occasion_smart_casual": {
+    "message": "Smart casual"
+  },
+  "occasion_business_casual": {
+    "message": "Business casual"
+  },
+  "occasion_date": {
+    "message": "Appuntamento"
+  },
+  "occasion_party": {
+    "message": "Festa"
+  },
+  "occasion_sporty": {
+    "message": "Sportivo"
+  },
+  "occasion_sport": {
+    "message": "Sport"
+  },
+  "occasion_outdoor": {
+    "message": "All'aperto"
+  },
+  "occasion_travel": {
+    "message": "Viaggio"
+  },
+  "occasion_lounge": {
+    "message": "Relax"
+  },
+  "occasion_beach": {
+    "message": "Spiaggia"
+  },
+  "occasion_interview": {
+    "message": "Colloquio"
+  },
+  "occasion_wedding": {
+    "message": "Matrimonio"
+  },
+  "occasion_dinner": {
+    "message": "Cena"
+  },
+  "occasion_brunch": {
+    "message": "Brunch"
+  },
+  "occasion_gym": {
+    "message": "Palestra"
+  },
+  "occasion_running": {
+    "message": "Corsa"
+  },
+  "occasion_hiking": {
+    "message": "Escursionismo"
+  },
+  "occasion_weekend": {
+    "message": "Fine settimana"
+  },
+  "warningItemNotReady": {
+    "message": "Il capo è nel tuo guardaroba ma ora non può entrare in un outfit: è ancora in analisi, oppure archiviato. Riprova più tardi."
   }
 }

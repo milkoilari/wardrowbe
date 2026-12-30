@@ -24,17 +24,39 @@
     </section>
 
     <form id="form" hidden>
-      <div class="label photo"><span data-i18n="photo">Photo</span><span class="hint" id="source"></span></div>
+      <div class="row">
+        <label>
+          <span data-i18n="addAs">Add as</span>
+          <select id="add-as">
+            <option value="item" data-i18n="addAsItem">Item</option>
+            <option value="outfit" data-i18n="addAsOutfit">Item + new outfit</option>
+          </select>
+        </label>
+        <label id="occasion-field" hidden>
+          <span data-i18n="occasion">Occasion</span>
+          <select id="occasion"></select>
+        </label>
+      </div>
+      <div class="label photo">
+        <span id="photo-label" data-i18n="photo">Photo</span>
+        <span id="slots" class="slots" role="group" hidden>
+          <button type="button" id="slot-item" data-i18n="photoItem">Item photo</button>
+          <button type="button" id="slot-worn" data-i18n="photoWorn">Worn photo</button>
+        </span>
+        <span class="hint" id="source"></span>
+      </div>
       <div id="images" class="images" role="radiogroup"></div>
 
-      <label>
-        <span data-i18n="name">Name</span>
-        <input id="name" maxlength="255" />
-      </label>
-      <label>
-        <span data-i18n="brand">Brand</span>
-        <input id="brand" maxlength="100" />
-      </label>
+      <div class="row">
+        <label class="wide">
+          <span data-i18n="name">Name</span>
+          <input id="name" maxlength="255" />
+        </label>
+        <label>
+          <span data-i18n="brand">Brand</span>
+          <input id="brand" maxlength="100" />
+        </label>
+      </div>
       <div class="row">
         <label>
           <span data-i18n="type">Type</span>
