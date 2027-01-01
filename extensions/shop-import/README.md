@@ -19,7 +19,8 @@ From the page you are on, best source first:
 4. the large images on the page, so a page with no product data still offers its photos.
 
 You can correct everything before sending it. The page's address, price (with its currency),
-colour and material go in the item's notes, which you can edit too.
+colour and material go in the item's notes, which you can edit too. The address is also saved in the
+item's own link field (`tags.source_url`), unless it is longer than the 500 characters wardrowbe takes.
 The type and main colour are preselected when the page makes them clear, from the product's name,
 its address or the shop's categories (in English, Italian, Spanish, French and German). Otherwise
 the menus stay on **Not set**. Set them yourself if your wardrowbe runs without AI.
@@ -79,7 +80,7 @@ making it a required permission instead would show a warning about all sites at 
 Like the wardrowbe web app: it reads the API token from the sign-in session at
 `<your wardrowbe>/api/auth/session` (your browser sends wardrowbe's session cookie because you
 let the extension reach that address), then sends the item to `POST /api/v1/items` with that
-token. An outfit then goes to `POST /api/v1/outfits/studio` and its photo to
+token, and the page's address to `PATCH /api/v1/items/<id>`. An outfit then goes to `POST /api/v1/outfits/studio` and its photo to
 `PUT /api/v1/outfits/<id>/photos/worn`. The token is never stored.
 
 ## Known limits

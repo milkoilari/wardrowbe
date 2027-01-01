@@ -39,6 +39,7 @@ function load(replies: Record<string, Reply> = {}, granted = true) {
   };
   const known: Record<string, Reply> = {
     'POST /items': { status: 201, body: { id: ITEM } },
+    [`PATCH /items/${ITEM}`]: { status: 200 },
     'POST /outfits/studio': { status: 201, body: { id: 'o1' } },
     'PUT /outfits/o1/photos/worn': { status: 200 },
     [`POST /items/${ITEM}/analyze`]: { status: 200 },
@@ -82,6 +83,40 @@ describe('shop import: garment alone', () => {
       'POST /items': { status: 409, body: { error_code: 'DUPLICATE_ITEM', detail: `Duplicate (ID: ${ITEM})` } },
     });
     await expect(importProduct(coat)).rejects.toMatchObject({ code: 'duplicate' });
+  });
+});
+
+describe('shop import: link to the shop page', () => {
+  const sourceUrl = 'https://shop.example/wool-coat?variant=2';
+  const duplicate = { status: 409, body: { error_code: 'DUPLICATE_ITEM', detail: `Duplicate (ID: ${ITEM})` } };
+
+  it('saves it on the new item, and nothing else with it', async () => {
+    const { importProduct, calls, sent } = load();
+    await importProduct({ ...coat, sourceUrl });
+    expect(sent()).toEqual(['POST /items', `PATCH /items/${ITEM}`]);
+    expect(JSON.parse(calls[1].body as string)).toEqual({ tags: { source_url: sourceUrl } });
+  });
+
+  it('leaves out one longer than wardrowbe takes', async () => {
+    const { importProduct, sent } = load();
+    const ofLength = (length: number) => sourceUrl.padEnd(length, 'x');
+    await importProduct({ ...coat, sourceUrl: ofLength(501) });
+    expect(sent()).toEqual(['POST /items']);
+    await importProduct({ ...coat, sourceUrl: ofLength(500) });
+    expect(sent()).toContain(`PATCH /items/${ITEM}`);
+  });
+
+  it('still adds the item and its outfit when the link cannot be saved', async () => {
+    const { importProduct } = load({ [`PATCH /items/${ITEM}`]: { status: 500 } });
+    const result = await importProduct({ ...withOutfit, sourceUrl });
+    expect(result.outfit?.id).toBe('o1');
+    expect(result.warning).toBeUndefined();
+  });
+
+  it('does not touch the link of an item already in the wardrobe', async () => {
+    const { importProduct, sent } = load({ 'POST /items': duplicate });
+    await importProduct({ ...withOutfit, sourceUrl });
+    expect(sent()).not.toContain(`PATCH /items/${ITEM}`);
   });
 });
 

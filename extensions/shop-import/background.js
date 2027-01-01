@@ -162,6 +162,18 @@ async function createItem(base, token, product, { blob, type }) {
   throw new ImportError('server', error.message);
 }
 
+// wardrowbe refuses a longer link.
+const MAX_LINK_LENGTH = 500;
+
+// Keeps the shop page's address in the item's own field for it, which creating an item does not
+// take. The address is in the notes too, so a failure here is not worth a warning.
+async function saveLink(base, token, item, url) {
+  if (!url || url.length > MAX_LINK_LENGTH) return;
+  await callApi(base, token, 'PATCH', `/items/${encodeURIComponent(item.id)}`, { tags: { source_url: url } }).catch(
+    () => {},
+  );
+}
+
 // Starts an outfit from the item, with the photo of it being worn. The item is already in the
 // wardrobe by now, so what goes wrong here is a warning beside it and not a failed import.
 async function createOutfit(base, token, product, item, worn) {
@@ -208,6 +220,8 @@ async function importProduct(product) {
   const worn = product.outfit ? await downloadImage(product.outfit.wornImageUrl) : null;
 
   const item = await createItem(base, token, product, photo);
+  // An item that was already there keeps the link it may have.
+  if (!item.existing) await saveLink(base, token, item, product.sourceUrl);
   if (!product.outfit) return { item };
 
   const made = await createOutfit(base, token, product, item, worn);

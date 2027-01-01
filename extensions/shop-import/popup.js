@@ -185,6 +185,7 @@ function submit(event) {
     itemType: $('type').value,
     color: $('color').value,
     notes: $('notes').value.trim(),
+    sourceUrl: product.url,
     useAi: $('use-ai').checked,
     outfit: outfit ? { wornImageUrl: picked.worn, occasion: $('occasion').value } : null,
   };
