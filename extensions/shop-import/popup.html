@@ -67,10 +67,14 @@
           <select id="color"></select>
         </label>
       </div>
-      <label>
-        <span data-i18n="notes">Notes</span>
-        <textarea id="notes" rows="2"></textarea>
-      </label>
+      <div class="label split">
+        <label for="notes" data-i18n="notes">Notes</label>
+        <label class="check">
+          <input type="checkbox" id="bought-today" />
+          <span data-i18n="boughtToday">Bought today</span>
+        </label>
+      </div>
+      <textarea id="notes" rows="2"></textarea>
       <label class="check">
         <input type="checkbox" id="use-ai" checked />
         <span data-i18n="useAi">Let AI fill in what is left empty</span>

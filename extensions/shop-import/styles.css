@@ -145,6 +145,25 @@ label.check > span {
   margin: 0;
 }
 
+/* A field's label with a tick box at the other end of its line, which takes no height of its own. */
+.label.split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.label.split > label {
+  margin: 0;
+}
+
+.label.split input {
+  margin: 0;
+}
+
+.label.split .check {
+  align-items: center;
+}
+
 button {
   font: inherit;
   cursor: pointer;

@@ -16,11 +16,16 @@ From the page you are on, best source first:
 2. schema.org microdata;
 3. Open Graph and `product:` meta tags. A price found here wins over the JSON-LD one: shops that
    sell in several currencies set these tags to the visitor's currency;
-4. the large images on the page, so a page with no product data still offers its photos.
+4. the large images on the page, so a page with no product data still offers its photos;
+5. for a price none of these gives (as on Zara), the one shown beside the product's title. When
+   several different prices are shown there, none is taken.
 
 You can correct everything before sending it. The page's address, price (with its currency),
 colour and material go in the item's notes, which you can edit too. The address is also saved in the
 item's own link field (`tags.source_url`), unless it is longer than the 500 characters wardrowbe takes.
+Tick **Bought today** to set the item's purchase date to today and its purchase price to the one on
+the page. If wardrowbe is set to another currency than the shop's, or the shop's is not clear, the
+price stays in the notes only.
 The type and main colour are preselected when the page makes them clear, from the product's name,
 its address or the shop's categories (in English, Italian, Spanish, French and German). Otherwise
 the menus stay on **Not set**. Set them yourself if your wardrowbe runs without AI.

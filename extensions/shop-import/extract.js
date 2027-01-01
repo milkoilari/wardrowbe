@@ -4,7 +4,8 @@
 //
 // Sources, best first: schema.org Product data in JSON-LD (most shops publish it for search
 // engines), schema.org microdata, Open Graph / product meta tags, and finally the large images on
-// the page, so that even a page with no product data offers its photos to choose from.
+// the page, so that even a page with no product data offers its photos to choose from. A price that
+// none of them gives is read from the page itself, beside the product's title.
 
 /* exported extractProduct */
 function extractProduct(doc, pageUrl) {
@@ -207,6 +208,56 @@ function extractProduct(doc, pageUrl) {
     };
   }
 
+  // ---- Visible price ----------------------------------------------------------------------
+
+  // Some shops (Zara) give the price only in the page's text. It is taken from the smallest part of
+  // the page that holds both the title and a price, and only if that part shows a single price once
+  // struck-out ones are left aside: no price is better than a wrong one.
+  function visiblePrice() {
+    const none = { price: null, currency: null };
+    const MAX_LEVELS = 6;
+    const SYMBOLS = { '€': 'EUR', '£': 'GBP', $: null };
+    const unit = '€|£|\\$|\\b(?:EUR|GBP|USD|CHF|SEK|NOK|DKK|PLN|CZK|HUF|RON|CAD|AUD)\\b';
+    const amount = '\\d(?:[\\d.,]*\\d)?';
+    const pattern = new RegExp(`(${unit})\\s*(${amount})|(${amount})\\s*(${unit})`, 'g');
+    // Whole words only: "price-old" and "oldPrice", but not "font-bold".
+    const OLD = /(?:^|[\s_-])(?:old|original|previous|compare|was|strike|striked|strikethrough|crossed|line-through)(?:$|[\s_-])/i;
+    const isOld = (el) =>
+      /^(?:del|s|strike)$/i.test(el.tagName) ||
+      OLD.test((el.getAttribute('class') || '').replace(/([a-z])([A-Z])/g, '$1-$2'));
+    const insideOld = (el, top) => {
+      for (let at = el; at && at !== top; at = at.parentElement) if (isOld(at)) return true;
+      return false;
+    };
+
+    const read = (el) => {
+      const matches = [...text(el.textContent).matchAll(pattern)];
+      if (matches.length !== 1) return null;
+      const [, unitBefore, after, before, unitAfter] = matches[0];
+      const digits = after || before;
+      // "39" and "95" in elements of their own would read as 3995.
+      const walker = doc.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
+      let whole = false;
+      while (!whole && walker.nextNode()) whole = walker.currentNode.nodeValue.includes(digits);
+      if (!whole) return null;
+      const found = unitBefore || unitAfter;
+      return { price: price(digits), currency: found in SYMBOLS ? SYMBOLS[found] : found };
+    };
+
+    let part = doc.querySelector('h1');
+    for (let level = 0; part && part !== doc.body && level <= MAX_LEVELS; level += 1, part = part.parentElement) {
+      const found = [...part.querySelectorAll('[class*="price" i], [data-testid*="price" i]')]
+        .filter((el) => !insideOld(el, part) && ![...el.querySelectorAll('*')].some(isOld))
+        .map(read)
+        .filter((entry) => entry && entry.price != null);
+      if (!found.length) continue;
+      return found.every((entry) => entry.price === found[0].price)
+        ? found.find((entry) => entry.currency) || found[0]
+        : none;
+    }
+    return none;
+  }
+
   // ---- Page images ------------------------------------------------------------------------
 
   // The largest candidate of a srcset, by its width or density descriptor.
@@ -256,7 +307,7 @@ function extractProduct(doc, pageUrl) {
   // Price and currency go together. The meta tags come first: shops selling in several
   // currencies (Shopify Markets, for one) set them to the visitor's currency, while their JSON-LD
   // keeps the shop's base currency.
-  const priced = [metaTags, ...sources].find((source) => source.price != null) || { price: null, currency: null };
+  const priced = [metaTags, ...sources].find((source) => source.price != null) || visiblePrice();
 
   // How large a photo URL asks for, from the size parameters CDNs use; none means full size.
   function requestedSize(url) {

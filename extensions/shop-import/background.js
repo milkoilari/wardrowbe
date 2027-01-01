@@ -130,12 +130,31 @@ async function callApi(base, token, method, path, body) {
 
 const itemLink = (base, id) => ({ id, url: `${base}/dashboard/wardrobe?item=${encodeURIComponent(id)}` });
 
+// The shop's price as the price paid, for a garment bought today. wardrowbe keeps the amount alone
+// and shows it in the user's currency, so one in another currency would become a wrong price: it
+// then stays in the notes only. With no currency chosen in wardrowbe, any amount is taken.
+async function pricePaid(base, token, product) {
+  const MAX_PRICE = 99999999.99;
+  if (!product.purchaseDate || !(product.price > 0) || product.price > MAX_PRICE) return null;
+  try {
+    const response = await callApi(base, token, 'GET', '/users/me/preferences');
+    if (!response.ok) return null;
+    const { currency } = await response.json();
+    return !currency || currency === product.currency ? product.price.toFixed(2) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function createItem(base, token, product, { blob, type }) {
+  const paid = await pricePaid(base, token, product);
   const form = new FormData();
   form.append('image', new File([blob], fileName(product, type), { type }));
   if (product.name) form.append('name', product.name);
   if (product.brand) form.append('brand', product.brand);
   if (product.notes) form.append('notes', product.notes);
+  if (product.purchaseDate) form.append('purchase_date', product.purchaseDate);
+  if (paid) form.append('purchase_price', paid);
   // wardrowbe's AI fills in only what is not set here.
   if (product.itemType) form.append('type', product.itemType);
   if (product.color) {

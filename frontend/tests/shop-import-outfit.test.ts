@@ -78,6 +78,52 @@ describe('shop import: garment alone', () => {
     expect(result).toEqual({ item: { id: ITEM, url: `${BASE}/dashboard/wardrobe?item=${ITEM}` } });
   });
 
+  it('sends the purchase date only when there is one', async () => {
+    const { importProduct, calls } = load();
+    await importProduct({ ...coat, purchaseDate: '2027-01-01' });
+    await importProduct({ ...coat, purchaseDate: null });
+    const dates = calls.map((call) => (call.body as FormData).get('purchase_date'));
+    expect(dates).toEqual(['2027-01-01', null]);
+  });
+
+  describe('bought today', () => {
+    const PREFERENCES = 'GET /users/me/preferences';
+    const bought = { ...coat, purchaseDate: '2027-01-01', price: 39.9, currency: 'EUR' };
+    const paid = async (product: object, reply: Reply) => {
+      const { importProduct, calls } = load({ [PREFERENCES]: reply });
+      await importProduct(product);
+      return (calls.find((call) => call.path === '/items')!.body as FormData).get('purchase_price');
+    };
+    const currency = (code: string | null): Reply => ({ status: 200, body: { currency: code } });
+
+    it("saves the price in the user's currency, or when none is chosen", async () => {
+      expect(await paid(bought, currency('EUR'))).toBe('39.90');
+      expect(await paid(bought, currency(null))).toBe('39.90');
+    });
+
+    it('leaves out a price in another or unknown currency', async () => {
+      expect(await paid(bought, currency('GBP'))).toBeNull();
+      expect(await paid({ ...bought, currency: null }, currency('USD'))).toBeNull();
+    });
+
+    it('still adds the item without a price, or when the currency cannot be read', async () => {
+      expect(await paid({ ...bought, price: null }, currency('EUR'))).toBeNull();
+      expect(await paid(bought, { status: 500 })).toBeNull();
+    });
+
+    it('saves no price for a garment not bought today', async () => {
+      const { importProduct, sent } = load({ [PREFERENCES]: currency('EUR') });
+      await importProduct({ ...bought, purchaseDate: null });
+      expect(sent()).toEqual(['POST /items']);
+    });
+  });
+
+  it("takes the user's own day, not the UTC one", () => {
+    const localDay = new Function('self', `${read('extensions/shop-import/common.js')}\nreturn localDay;`)({});
+    expect(localDay(new Date(2027, 0, 5, 0, 10))).toBe('2027-01-05');
+    expect(localDay(new Date(2027, 10, 30, 23, 50))).toBe('2027-11-30');
+  });
+
   it('refuses a photo already in the wardrobe', async () => {
     const { importProduct } = load({
       'POST /items': { status: 409, body: { error_code: 'DUPLICATE_ITEM', detail: `Duplicate (ID: ${ITEM})` } },

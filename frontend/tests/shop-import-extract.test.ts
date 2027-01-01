@@ -184,6 +184,55 @@ describe('shop import: extractProduct', () => {
     expect(product.price).toBeNull();
   });
 
+  describe('a price only in the page', () => {
+    const shown = (prices: string, rest = '') =>
+      page(
+        '<meta property="og:title" content="Hoodie" />',
+        `<main><div class="info"><div><h1>Hoodie</h1><button>Save</button></div>${prices}</div>${rest}</main>`,
+      );
+    // As on Zara, which has no JSON-LD and no price in its meta tags.
+    const zara = (kind: string, value: string) =>
+      `<span class="price-${kind} price__amount"><span class="price-${kind}__amount"><span class="money-amount"><data data-currency="EUR" value="${value}"><span class="money-amount__main">${value} EUR</span></data></span></span></span>`;
+
+    it('is read beside the title, and not from the other products', () => {
+      const product = shown(
+        `<div class="product-detail-info__price">${zara('current', '39.95')}</div>`,
+        '<ul><li><span class="price">€ 12,95</span></li></ul>',
+      );
+      expect(product).toMatchObject({ price: 39.95, currency: 'EUR' });
+    });
+
+    it('is the current one when the old one is shown too', () => {
+      expect(shown(`<div class="price">${zara('old', '39.95')}${zara('current', '19.95')}</div>`).price).toBe(19.95);
+      expect(shown('<p class="price"><del>£50</del> <ins>£35</ins></p><b class="price-now">£35</b>')).toMatchObject({
+        price: 35,
+        currency: 'GBP',
+      });
+    });
+
+    it('tells an old price by whole words in its class', () => {
+      const prices = '<b class="oldPrice">€ 50</b><b class="price line-through">€ 45</b><b class="price font-bold">€ 20</b>';
+      expect(shown(prices).price).toBe(20);
+    });
+
+    it.each([
+      ['several prices are shown', '<b class="price">€ 20</b><b class="price">€ 25</b>'],
+      ['its digits are split', '<b class="price">€ <i>39</i><sup>95</sup></b>'],
+      ['it has no currency', '<b class="price">39</b>'],
+      ['only an old one is shown', '<div class="price"><del>€ 50</del></div>'],
+    ])('is left out when %s', (_case, prices) => {
+      expect(shown(prices).price).toBeNull();
+    });
+
+    it("does not replace the shop's own data", () => {
+      const product = page(
+        '<meta property="product:price:amount" content="30" /><meta property="product:price:currency" content="EUR" />',
+        '<div><h1>Hoodie</h1><b class="price">€ 99</b></div>',
+      );
+      expect(product.price).toBe(30);
+    });
+  });
+
   it.each<[string, number | null]>([
     ['39.95', 39.95],
     ['39,95', 39.95],

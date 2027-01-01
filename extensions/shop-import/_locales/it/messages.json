@@ -38,6 +38,9 @@
   "notes": {
     "message": "Note"
   },
+  "boughtToday": {
+    "message": "Comprato oggi"
+  },
   "useAi": {
     "message": "Lascia che l'AI compili ciò che resta vuoto"
   },

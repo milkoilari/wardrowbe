@@ -28,6 +28,12 @@ function neededOrigins(base, product) {
   return [...new Set(urls.map(originPattern))];
 }
 
+// The user's own day, as wardrowbe takes dates: "2027-01-31". toISOString would give the UTC one.
+function localDay(date = new Date()) {
+  const two = (number) => String(number).padStart(2, '0');
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+}
+
 // What a finished import added.
 function outcomeText(result) {
   if (!result.outfit) return t('added');
@@ -80,6 +86,7 @@ if (typeof self !== 'undefined') {
     normaliseInstanceUrl,
     originPattern,
     neededOrigins,
+    localDay,
     outcomeText,
     getInstanceUrl,
     localise,

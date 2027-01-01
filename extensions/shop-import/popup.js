@@ -186,6 +186,9 @@ function submit(event) {
     color: $('color').value,
     notes: $('notes').value.trim(),
     sourceUrl: product.url,
+    purchaseDate: $('bought-today').checked ? localDay() : null,
+    price: product.price,
+    currency: product.currency,
     useAi: $('use-ai').checked,
     outfit: outfit ? { wornImageUrl: picked.worn, occasion: $('occasion').value } : null,
   };
